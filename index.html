@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Template Gestão Académica — Dashboard</title>
+  <style>
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --muted:#6b7280; --accent:#0369a1; --success:#059669; --danger:#ef4444;
+      --shadow: 0 6px 18px rgba(18,24,38,0.06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a}
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    /* Sidebar */
+    .sidebar{background:linear-gradient(180deg,#04263b 0%, #06425a 100%);color:#fff;padding:24px}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .nav{margin-top:18px}
+    .nav a{display:flex;gap:12px;padding:10px;border-radius:8px;color:#dbeafe;text-decoration:none;margin-bottom:6px}
+    .nav a:hover{background:rgba(255,255,255,0.06)}
+    .profile{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,0.03)}
+
+    /* Main */
+    .main{padding:28px}
+    .header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
+    .search{flex:1;display:flex;gap:12px;align-items:center}
+    .search input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #e6eef6;background:#fff}
+    .actions{display:flex;gap:8px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(3,105,161,0.12)}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px 0;font-size:14px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Table */
+    .table-wrap{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
+    table{width:100%;border-collapse:collapse}
+    thead th{font-weight:600;text-align:left;padding:12px 8px;border-bottom:1px solid #eef3f7;color:#0f172a}
+    tbody td{padding:12px 8px;border-bottom:1px solid #f3f6f9;color:#123}
+    .actions-cell{display:flex;gap:6px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eefbf4;color:var(--success);font-weight:600}
+
+    /* Responsive */
+    @media (max-width:900px){.app{grid-template-columns:1fr} .sidebar{display:none} .grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:600px){.grid{grid-template-columns:1fr} .header{flex-direction:column;align-items:stretch} .search{order:2} .actions{order:1}}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:var(--card);padding:18px;border-radius:12px;width:520px;max-width:94%;box-shadow:0 18px 40px rgba(2,6,23,0.25)}
+    .field{display:flex;flex-direction:column;margin-bottom:10px}
+    .field label{font-size:13px;margin-bottom:6px;color:var(--muted)}
+    .field input, .field select{padding:10px;border-radius:8px;border:1px solid #e6eef6}
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .flex{display:flex;align-items:center}
+    .space{flex:1}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">UT</div>
+        <div>
+          <div style="font-weight:700">UTDEG</div>
+          <div class="muted" style="font-size:13px">Gestão Académica</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">🏠 Dashboard</a>
+        <a href="#students">🎓 Estudantes</a>
+        <a href="#courses">📚 Cursos</a>
+        <a href="#enrolments">📝 Inscrições</a>
+        <a href="#reports">📊 Relatórios</a>
+        <a href="#settings">⚙️ Configurações</a>
+      </nav>
+      <div class="profile">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="width:44px;height:44px;border-radius:50%;background:#08334a"></div>
+          <div>
+            <div style="font-weight:700">Nasser Massango</div>
+            <div class="muted" style="font-size:13px">Administrador</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="header">
+        <div class="search">
+          <input id="globalSearch" placeholder="Pesquisar estudantes, cursos, IDs...">
+          <div class="actions">
+            <button class="btn ghost" id="exportBtn">Exportar</button>
+            <button class="btn" id="newStudentBtn">+ Novo Estudante</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="muted">Bem-vindo, <strong>Nasser</strong></div>
+        </div>
+      </div>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Total Estudantes</h3>
+          <p style="font-size:20px;font-weight:700">3</p>
+        </div>
+        <div class="card">
+          <h3>Inscrições este mês</h3>
+          <p style="font-size:20px;font-weight:700">3</p>
+        </div>
+        <div class="card">
+          <h3>Taxa de conclusão</h3>
+          <p style="font-size:20px;font-weight:700">20%</p>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <h2 id="students" style="margin:0">Estudantes</h2>
+          <div class="muted">Mostrando <span id="count">3</span> registos</div>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>Curso</th><th>Código</th>
+<th>Estado</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="studentsTable">
+            <!-- Dados iniciais de exemplo -->
+            <tr>
+              <td>Rita Silva</td>
+              <td>Eng. Informática</td>
+              <td>UTDEG-2023-001</td>
+              <td><span class="pill">Ativo</span></td>
+              <td class="actions-cell"><button class="btn ghost small" onclick="viewStudent(this)">Ver</button><button class="btn" onclick="editRow(this)">Editar</button></td>
+            </tr>
+            <tr>
+              <td>João Pereira</td>
+              <td>Administração</td>
+              <td>UTDEG-2022-112</td>
+              <td><span class="pill">Ativo</span></td>
+              <td class="actions-cell"><button class="btn ghost small" onclick="viewStudent(this)">Ver</button><button class="btn" onclick="editRow(this)">Editar</button></td>
+            </tr>
+            <tr>
+              <td>Fatima Omar</td>
+              <td>Gestão de Sistemas</td>
+              <td>UTDEG-2024-015</td>
+              <td><span class="pill">Suspenso</span></td>
+              <td class="actions-cell"><button class="btn ghost small" onclick="viewStudent(this)">Ver</button><button class="btn" onclick="editRow(this)">Editar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modalTitle">Novo Estudante</h3>
+      <div class="field"><label>Nome completo</label><input id="sName"></div>
+      <div class="field"><label>Curso</label><input id="sCourse"></div>
+      <div class="field"><label>Código</label><input id="sMat"></div>
+
+      <div class="field"><label>Estado</label><select id="sStatus"><option>Ativo</option><option>Suspenso</option><option>Concluído</option></select></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn" onclick="saveStudent()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modalBackdrop');
+    const newBtn = document.getElementById('newStudentBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const table = document.getElementById('studentsTable');
+    const countEl = document.getElementById('count');
+    const search = document.getElementById('globalSearch');
+
+   // Sempre que abrir "Novo Estudante", gerar matricula
+function openModal() {
+  modal.style.display='flex';
+  document.getElementById('modalTitle').textContent = 'Novo Estudante';
+
+  // Preencher matrícula automaticamente
+  document.getElementById('sMat').value = gerarMatricula();
+}
+    function closeModal(){ modal.style.display='none'; clearModal(); }
+    function clearModal(){ ['sName','sCourse','sMat'].forEach(id=>document.getElementById(id).value=''); document.getElementById('sStatus').value='Ativo'; }
+
+    newBtn.addEventListener('click', openModal);
+    exportBtn.addEventListener('click', ()=>{
+      // export tabela simples para CSV
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const csv = rows.map(r=>Array.from(r.children).slice(0,3).map(td=>td.textContent.trim()).join(','));
+      const blob = new Blob([csv.join('\n')], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'estudantes.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    function saveStudent(){
+      const name = document.getElementById('sName').value.trim();
+      const course = document.getElementById('sCourse').value.trim();
+      const mat = document.getElementById('sMat').value.trim();
+      const status = document.getElementById('sStatus').value;
+      if(!name || !course || !mat){ alert('Preencha os campos obrigatórios.'); return }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(name)}</td><td>${escapeHtml(course)}</td><td>${escapeHtml(mat)}</td><td><span class='pill'>${escapeHtml(status)}</span></td><td class='actions-cell'><button class='btn ghost small' onclick='viewStudent(this)'>Ver</button><button class='btn' onclick='editRow(this)'>Editar</button></td>`;
+      table.appendChild(tr);
+      updateCount(); closeModal();
+    }
+
+    function updateCount(){ countEl.textContent = table.querySelectorAll('tr').length }
+    updateCount();
+
+    function viewStudent(btn){
+      const tr = btn.closest('tr');
+      const nome = tr.children[0].textContent; const curso = tr.children[1].textContent; const mat = tr.children[2].textContent;
+      alert(`Aluno:\n${nome}\nCurso: ${curso}\nCódigo: ${mat}`);
+
+    }
+
+    function editRow(btn){
+      const tr = btn.closest('tr');
+      document.getElementById('modalTitle').textContent = 'Editar Estudante';
+      document.getElementById('sName').value = tr.children[0].textContent;
+      document.getElementById('sCourse').value = tr.children[1].textContent;
+      document.getElementById('sMat').value = tr.children[2].textContent;
+      document.getElementById('sStatus').value = tr.children[3].textContent.trim();
+      openModal();
+      // when save, replace the row instead of append - simple approach: remove row and rely on save creating new one
+      tr.remove(); updateCount();
+    }
+
+    // Live search
+    search.addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      Array.from(table.querySelectorAll('tr')).forEach(tr=>{
+        const text = tr.textContent.toLowerCase(); tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+
+    // util
+    function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+
+    // close modal when clicking backdrop
+    modal.addEventListener('click', (ev)=>{ if(ev.target === modal) closeModal() });
+
+    // Gera matrícula automaticamente
+function gerarMatricula() {
+  const ano = new Date().getFullYear();
+
+  // ler todas matriculas existentes
+  const rows = Array.from(document.querySelectorAll('#studentsTable tr'));
+  let numeros = [];
+
+  rows.forEach(r => {
+    const mat = r.children[2].textContent.trim();
+    const partes = mat.split('-');
+    if (partes.length === 3 && partes[1] == ano) {
+      numeros.push(parseInt(partes[2], 10));
+    }
+  });
+
+  // descobrir próximo número
+  const next = (numeros.length ? Math.max(...numeros) + 1 : 1)
+               .toString()
+               .padStart(3, '0');
+
+  return `UTDEG-${ano}-${next}`;
+}
+
+// Sempre que abrir "Novo Estudante", gerar matricula
+function openModal() {
+  modal.style.display='flex';
+  document.getElementById('modalTitle').textContent = 'Novo Estudante';
+
+  // Preencher matrícula automaticamente
+  document.getElementById('sMat').value = gerarMatricula();
+}
+
+  </script>
+</body>
+</html>
